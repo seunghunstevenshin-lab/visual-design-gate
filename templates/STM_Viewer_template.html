@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[[PROJECT_NAME]] — 화면 전환 구조도 (STM)</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Mermaid.js for Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      theme: 'dark',
+      startOnLoad: true,
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+    });
+  </script>
+  <style>
+    :root {
+      --bg-main: #0b0b0f;
+      --bg-card: #121218;
+      --bg-overlay: #1a1a24;
+      --border-color: #222230;
+      --text-highlight: #f1f1f4;
+      --text-main: #d4d4dc;
+      --text-muted: #8e8e9c;
+      --text-shadow: #4a4a5a;
+      --accent: #7c3aed;
+      --accent-light: #c084fc;
+      --accent-p0: #a855f7;
+      --success: #10b981;
+      --error: #ef4444;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      padding: 2rem;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto 2rem auto;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    h1 {
+      color: var(--text-highlight);
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h1 span.badge {
+      background: var(--accent);
+      color: white;
+      font-size: 0.8rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .meta-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-highlight);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Simulation Interface */
+    .simulation-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      background: #1c1c28;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn:hover, .btn.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent-light);
+    }
+
+    /* Emulator Layout */
+    .emulator-grid {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1rem;
+    }
+
+    .emulators {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .emulators {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mobile Emulator Frame */
+    .phone-frame {
+      border: 8px solid #2a2a35;
+      border-radius: 20px;
+      height: 480px;
+      background: #0e0e13;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .phone-header {
+      background: #17212b;
+      padding: 0.8rem;
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-bottom: 1px solid #101921;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      line-height: 1.4;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .msg.incoming {
+      background: #182533;
+      color: #f5f5f5;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    .msg.outgoing {
+      background: #2b5278;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg .time {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    .phone-input {
+      background: #17212b;
+      padding: 0.6rem;
+      border-top: 1px solid #101921;
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .phone-input input {
+      flex: 1;
+      background: #24303f;
+      border: none;
+      border-radius: 4px;
+      padding: 0.4rem;
+      color: white;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    /* PC / App Window Emulator */
+    .pc-frame {
+      border: 4px solid #222230;
+      border-radius: 8px;
+      height: 480px;
+      background: #181824;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .pc-sidebar {
+      background: #11111a;
+      border-right: 1px solid var(--border-color);
+      padding: 0.8rem;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .sidebar-section-title {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .file-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-left: 0.3rem;
+    }
+
+    .file-item {
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .file-item:hover, .file-item.active {
+      color: var(--accent-light);
+      font-weight: 500;
+    }
+
+    .pc-content {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      overflow-y: auto;
+    }
+
+    .yaml-block {
+      background: #11111a;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #a78bfa;
+      white-space: pre-wrap;
+    }
+
+    .markdown-body {
+      font-size: 0.8rem;
+    }
+
+    .markdown-body h2 {
+      font-size: 0.95rem;
+      color: var(--text-highlight);
+      margin-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.2rem;
+    }
+
+    .markdown-body p, .markdown-body li {
+      margin-bottom: 0.4rem;
+      color: #c2c2cb;
+    }
+
+    /* Mermaid Container */
+    .mermaid-container {
+      background: #08080c;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛡️ [[PROJECT_NAME]] <span class="badge">STM Viewer</span></h1>
+    <div class="meta-desc">[[PROJECT_DESCRIPTION]]</div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Left Panel: Diagram -->
+    <div class="panel">
+      <div class="panel-title">🔄 상태 전환 다이어그램 (State Transition Diagram)</div>
+      <div class="mermaid-container">
+        <div class="mermaid">
+          {{DIAGRAM_CONTENT}}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Interactive Simulator -->
+    <div class="panel emulator-grid">
+      <div class="panel-title">🕹️ 실시간 화면 전환 시뮬레이터</div>
+
+      <div class="simulation-controls" id="controls-container">
+        <!-- Buttons will be dynamically generated -->
+      </div>
+
+      <div class="emulators">
+        <!-- Left: Input Interface Emulator (Telegram) -->
+        <div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.3rem; text-align: center;" id="input-label">📱 텔레그램 (S23U)</div>
+          <div class="phone-frame">
+            <div class="phone-header">
+              <span id="bot-name">Third Brain Bot</span>
+              <span style="font-size: 0.7rem; color: var(--success);">● Active</span>
+            </div>
+            <div class="chat-body" id="tg-chat">
+              <div class="msg incoming" id="welcome-msg">
+                시뮬레이션 시나리오 버튼을 클릭해보세요!
+              </div>
+            </div>
+            <div class="phone-input">
+              <input type="text" placeholder="메시지를 입력하세요..." readonly id="tg-input-val">
+              <button class="btn" style="padding: 0.2rem 0.5rem; background: var(--accent);">전송</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Destination System Emulator (Obsidian) -->
+        <div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.3rem; text-align: center;" id="output-label">💻 옵시디언 대시보드 (PC)</div>
+          <div class="pc-frame">
+            <div class="pc-sidebar" id="sidebar-items">
+              <!-- Sidebar folders & files will be dynamically loaded -->
+            </div>
+            <div class="pc-content" id="obs-content">
+              <div class="yaml-block" id="obs-yaml">
+                <!-- YAML block -->
+              </div>
+              <div class="markdown-body" id="obs-body">
+                <!-- Markdown content -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Injected JSON data
+    const scenarios = {{SCENARIOS_JSON}};
+    const fileRegistry = {{FILES_JSON}};
+
+    // Initialize Simulation Controls
+    const controlsContainer = document.getElementById('controls-container');
+    scenarios.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.innerText = `${idx + 1}. ${sc.title}`;
+      btn.onclick = () => runScenario(sc);
+      controlsContainer.appendChild(btn);
+    });
+
+    // Populate Sidebar
+    function renderSidebar(activeFileId = null) {
+      const sidebar = document.getElementById('sidebar-items');
+      sidebar.innerHTML = '';
+
+      // Group files by priority/folder
+      const folders = {};
+      Object.keys(fileRegistry).forEach(fid => {
+        const file = fileRegistry[fid];
+        const folderName = file.folder || 'Default';
+        if (!folders[folderName]) folders[folderName] = [];
+        folders[folderName].push({ id: fid, ...file });
+      });
+
+      Object.keys(folders).forEach(folder => {
+        const sectionTitle = document.createElement('div');
+        sectionTitle.className = 'sidebar-section-title';
+        sectionTitle.innerText = folder;
+        sidebar.appendChild(sectionTitle);
+
+        const tree = document.createElement('div');
+        tree.className = 'file-tree';
+        folders[folder].forEach(f => {
+          const item = document.createElement('div');
+          item.className = `file-item ${f.id === activeFileId ? 'active' : ''}`;
+          item.innerHTML = `📄 ${f.title}`;
+          item.onclick = () => selectFile(f.id);
+          tree.appendChild(item);
+        });
+        sidebar.appendChild(tree);
+      });
+    }
+
+    function selectFile(fid) {
+      renderSidebar(fid);
+      const file = fileRegistry[fid];
+      document.getElementById('obs-yaml').innerText = file.yaml || '';
+      document.getElementById('obs-body').innerHTML = file.body || '';
+    }
+
+    function addMessage(text, isIncoming) {
+      const chat = document.getElementById('tg-chat');
+      const msg = document.createElement('div');
+      msg.className = `msg ${isIncoming ? 'incoming' : 'outgoing'}`;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      msg.innerHTML = `${text}<span class="time">${timeStr}</span>`;
+      chat.appendChild(msg);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function runScenario(sc) {
+      const input = document.getElementById('tg-input-val');
+      
+      // 1. User Inputs
+      if (sc.input) {
+        input.value = sc.input;
+        setTimeout(() => {
+          addMessage(input.value, false);
+          input.value = "";
+          
+          // 2. System Replies (after delay)
+          if (sc.reply) {
+            setTimeout(() => {
+              addMessage(sc.reply, true);
+              
+              // 3. File Update
+              if (sc.active_file) {
+                // Dynamically update registry if new file is injected
+                if (sc.new_file_data) {
+                  fileRegistry[sc.active_file] = sc.new_file_data;
+                }
+                selectFile(sc.active_file);
+              }
+            }, sc.reply_delay || 1000);
+          }
+        }, 300);
+      }
+    }
+
+    // Initial Load
+    renderSidebar();
+    if (Object.keys(fileRegistry).length > 0) {
+      selectFile(Object.keys(fileRegistry)[0]);
+    }
+  </script>
+</body>
+</html>
